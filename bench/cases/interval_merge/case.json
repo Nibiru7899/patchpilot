@@ -1,0 +1,8 @@
+{
+  "name": "interval_merge",
+  "category": "logic",
+  "difficulty": "medium",
+  "fault_file": "intervals.py",
+  "fault_symbol": "merge_intervals",
+  "description": "When an interval overlaps the previous merged one, the merged end is overwritten instead of extended, so a fully contained interval shrinks its container."
+}

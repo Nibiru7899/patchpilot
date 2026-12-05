@@ -1,0 +1,8 @@
+{
+  "name": "binary_search",
+  "category": "boundary",
+  "difficulty": "easy",
+  "fault_file": "search.py",
+  "fault_symbol": "binary_search",
+  "description": "Upper bound is initialised to len(a) with an inclusive loop condition, so searching for a value above the maximum (or in an empty list) indexes past the end and raises IndexError."
+}

@@ -1,0 +1,8 @@
+{
+  "name": "token_bucket",
+  "category": "state-mutation",
+  "difficulty": "hard",
+  "fault_file": "bucket.py",
+  "fault_symbol": "TokenBucket.try_acquire",
+  "description": "try_acquire credits the elapsed time to the bucket on every call but only advances the refill timestamp on success, so denied calls cause the same interval to be credited again."
+}

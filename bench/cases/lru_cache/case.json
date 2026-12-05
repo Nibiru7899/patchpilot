@@ -1,0 +1,8 @@
+{
+  "name": "lru_cache",
+  "category": "logic",
+  "difficulty": "medium",
+  "fault_file": "lru.py",
+  "fault_symbol": "LRUCache.put",
+  "description": "On overflow put() calls OrderedDict.popitem() with its default last=True, evicting the most recently used entry instead of the least recently used one."
+}

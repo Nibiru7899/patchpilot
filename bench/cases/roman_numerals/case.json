@@ -1,0 +1,8 @@
+{
+  "name": "roman_numerals",
+  "category": "off-by-one",
+  "difficulty": "medium",
+  "fault_file": "roman.py",
+  "fault_symbol": "parse_roman",
+  "description": "The subtractive look-ahead guard stops one digit early (i < len(s) - 2), so a trailing subtractive pair such as IV or XC is added instead of subtracted."
+}

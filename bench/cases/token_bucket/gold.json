@@ -1,0 +1,10 @@
+{
+  "analysis": "try_acquire adds elapsed * rate tokens (elapsed = now - self._last) and stores the result in self._tokens on every call, but self._last is only updated when the acquire succeeds. After a denial the refilled tokens are kept while the timestamp stays put, so the next call credits the same interval again and polling clients are admitted early. The refill timestamp must advance whenever the refill is applied, regardless of the outcome.",
+  "edits": [
+    {
+      "path": "bucket.py",
+      "search": "        self._tokens = min(self.capacity, self._tokens + elapsed * self.rate)\n        if self._tokens >= n:\n            self._tokens -= n\n            self._last = now\n            return True\n",
+      "replace": "        self._tokens = min(self.capacity, self._tokens + elapsed * self.rate)\n        self._last = now\n        if self._tokens >= n:\n            self._tokens -= n\n            return True\n"
+    }
+  ]
+}

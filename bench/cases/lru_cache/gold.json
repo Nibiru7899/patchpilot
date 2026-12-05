@@ -1,0 +1,10 @@
+{
+  "analysis": "LRUCache keeps entries ordered from least to most recently used (get/put call move_to_end). On overflow, put calls self._data.popitem(), whose default last=True pops the most recently used entry. The least recently used entry is at the front, so eviction must use popitem(last=False).",
+  "edits": [
+    {
+      "path": "lru.py",
+      "search": "            self._data.popitem()\n",
+      "replace": "            self._data.popitem(last=False)\n"
+    }
+  ]
+}

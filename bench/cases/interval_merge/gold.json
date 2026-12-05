@@ -1,0 +1,10 @@
+{
+  "analysis": "In merge_intervals the overlap branch sets last[1] = end. If the current interval lies entirely inside the previous merged interval, its end is smaller than last[1] and the merged interval is truncated (e.g. (1,10)+(2,5) -> (1,5)), which can also break later merges. The merged end must be the maximum of both ends.",
+  "edits": [
+    {
+      "path": "intervals.py",
+      "search": "            last[1] = end\n",
+      "replace": "            last[1] = max(last[1], end)\n"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "analysis": "normalize_tags(raw_tags, seen=[]) appends every cleaned tag to seen. Because the default list is created once at definition time, it is shared across all calls that omit seen, so tags returned by one call are treated as already seen by every later call. Use None as the default and build a fresh list per call (copying any caller-supplied seen).",
+  "edits": [
+    {
+      "path": "tags.py",
+      "search": "def normalize_tags(raw_tags, seen=[]):\n",
+      "replace": "def normalize_tags(raw_tags, seen=None):\n"
+    },
+    {
+      "path": "tags.py",
+      "search": "    result = []\n",
+      "replace": "    seen = list(seen) if seen is not None else []\n    result = []\n"
+    }
+  ]
+}

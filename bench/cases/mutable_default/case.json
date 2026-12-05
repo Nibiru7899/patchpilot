@@ -1,0 +1,8 @@
+{
+  "name": "mutable_default",
+  "category": "state-mutation",
+  "difficulty": "easy",
+  "fault_file": "tags.py",
+  "fault_symbol": "normalize_tags",
+  "description": "normalize_tags uses a mutable default list for seen, so tags from earlier calls leak into later calls and are wrongly filtered out."
+}

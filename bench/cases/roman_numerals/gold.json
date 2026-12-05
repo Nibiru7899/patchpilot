@@ -1,0 +1,10 @@
+{
+  "analysis": "parse_roman subtracts a digit when the next digit is larger, guarded by i < len(s) - 2. That guard skips the comparison for the second-to-last digit, so a subtractive pair at the end of the numeral (IV, IX, XL, XC, CD, CM) is summed (IV -> 6). The look-ahead is valid whenever a next digit exists, i.e. i < len(s) - 1.",
+  "edits": [
+    {
+      "path": "roman.py",
+      "search": "        if i < len(s) - 2 and VALUES[s[i + 1]] > value:\n",
+      "replace": "        if i < len(s) - 1 and VALUES[s[i + 1]] > value:\n"
+    }
+  ]
+}

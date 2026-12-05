@@ -1,0 +1,10 @@
+{
+  "analysis": "binary_search uses an inclusive search window (while lo <= hi, hi = mid - 1) but initialises hi = len(a), so mid can reach len(a) when the target is greater than every element or the list is empty, raising IndexError. The inclusive upper bound must be the last valid index, len(a) - 1.",
+  "edits": [
+    {
+      "path": "search.py",
+      "search": "    lo, hi = 0, len(a)\n",
+      "replace": "    lo, hi = 0, len(a) - 1\n"
+    }
+  ]
+}

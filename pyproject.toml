@@ -1,0 +1,87 @@
+[build-system]
+requires = ["hatchling>=1.21"]
+build-backend = "hatchling.build"
+
+[project]
+name = "patchpilot"
+dynamic = ["version"]
+description = "Autonomous, test-verified program repair powered by LLMs (DeepSeek API)."
+readme = { text = "PatchPilot runs a repository's tests, localizes the fault, asks an LLM for search/replace patches, verifies each candidate in an isolated sandbox, and emits a diff plus a JSON report.", content-type = "text/plain" }
+license = { text = "MIT" }
+authors = [{ name = "PatchPilot contributors" }]
+requires-python = ">=3.10"
+keywords = ["program-repair", "llm", "deepseek", "automated-debugging", "testing"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Debuggers",
+    "Topic :: Software Development :: Testing",
+]
+dependencies = [
+    "httpx>=0.27",
+    "pydantic>=2.5",
+    "rich>=13",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+    "ruff",
+    "mypy",
+]
+
+[project.scripts]
+patchpilot = "patchpilot.cli:main"
+
+[tool.hatch.version]
+path = "patchpilot/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["patchpilot"]
+
+[tool.hatch.build.targets.sdist]
+include = ["patchpilot", "tests", "README*", "LICENSE", "pyproject.toml"]
+
+# --------------------------------------------------------------------------- pytest
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q -p no:cacheprovider"
+# bench/ holds deliberately-broken fixture repos with their own test suites; never collect them.
+norecursedirs = [".git", ".venv", "venv", "build", "dist", "*.egg-info", "node_modules", "bench", "reports", "runs"]
+
+# --------------------------------------------------------------------------- ruff
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+# Benchmark cases contain intentionally buggy code; linting them is meaningless.
+extend-exclude = ["bench/cases", "reports", "runs"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["patchpilot"]
+
+# --------------------------------------------------------------------------- mypy
+[tool.mypy]
+python_version = "3.10"
+packages = ["patchpilot"]
+warn_unused_configs = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+warn_return_any = true
+no_implicit_optional = true
+strict_equality = true
+check_untyped_defs = true
+disallow_incomplete_defs = true
+ignore_missing_imports = true
+plugins = ["pydantic.mypy"]
+exclude = ["^bench/", "^build/", "^dist/"]
