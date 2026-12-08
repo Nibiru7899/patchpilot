@@ -39,7 +39,12 @@ coverage.xml
 .nox/
 
 # PatchPilot outputs
-reports/
+reports/*
+# Keep the published benchmark evidence that README links to.
+!reports/bench.md
+!reports/bench.json
+!reports/oracle.md
+!reports/oracle.json
 runs/
 *.patch.json
 .patchpilot/

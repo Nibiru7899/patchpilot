@@ -4,6 +4,32 @@
 
 PatchPilot takes a Python repository with a failing test suite and returns a minimal patch that makes it pass. It works out which code is likely at fault from tracebacks, the AST and the test import graph. It then asks an LLM for several candidate patches in parallel as structured search/replace edits, and runs the real test suite on each candidate in its own throwaway copy of the repo. It keeps the best candidate, sends the failed attempts back to the model, and repeats. Nothing reaches your working tree until the tests pass, and only if you pass `--apply`. A benchmark harness ships with it. The harness grades fixes against hidden tests the agent never saw, and reports pass@k with bootstrap confidence intervals, localization accuracy, cost and latency. That way you are measuring real resolve rates rather than patches that overfit the visible tests.
 
+## Results
+
+`deepseek-chat`, 18 seeded-bug cases × 5 trials = 90 repair runs, 2 candidates per iteration, up to 3 iterations, run on 2026-12-09.
+Full per-trial record: [reports/bench.md](reports/bench.md) and [reports/bench.json](reports/bench.json).
+
+| Metric | Value |
+|---|---|
+| **Verified resolve rate** (visible + hidden tests pass), pass@1 | **84.4%** (95% CI 66.7–100%, bootstrap over cases) |
+| Visible-only resolve rate | 92.2% |
+| Overfit rate (passes visible, fails hidden) | 8.4% |
+| pass@3 / pass@5 | 86.7% / 88.9% |
+| Fault-file / fault-symbol localization | 88.9% / 96.4% |
+| Median patch size | 2 lines |
+| Latency p50 / p95 | 4.7 s / 11.2 s |
+| Cost | $0.096 for all 90 runs, **$0.0013 per verified fix** (estimate from token prices) |
+
+**Where it fails.** 15 of the 18 cases were fixed in every trial. All misses fall in three of the hardest cases:
+
+| Case | Verified | What went wrong |
+|---|---|---|
+| `inventory_rollback` | 0/5 | Every trial passed the visible tests with a "check all lines, then deduct" patch, which breaks when one SKU appears on two lines. The hidden tests caught it every time. This is the overfitting the hidden-test harness exists to measure. |
+| `percentile_report` | 0/5 | The tests import `report.py`; the bug is in `stats.py`. The agent re-implemented percentile inside `report.py` instead of fixing the shared helper, so direct tests of `stats.percentile` still fail. |
+| `money_rounding` | 1/5 | Also cross-file (tests hit `cart.py`, bug in `money.py`). Most trials did not find a fix within 3 iterations. |
+
+The weak spot is cross-file localization when the traceback ends in a different module than the fault. Hidden tests are the only thing that separated a symptom patch from a real fix. The 95% CI is wide because there are only 18 cases; a larger suite (see Roadmap: SWE-bench Lite) is the next step.
+
 ---
 
 ## How it works
@@ -255,8 +281,8 @@ Checklist:
 
 ## Resume bullets
 
-Replace the placeholders with numbers from your own `patchpilot bench --trials 5 --out reports/bench.json` run. Do not report numbers you have not measured.
+Numbers below come from the run in [Results](#results) (`patchpilot bench bench/cases --trials 5`).
 
-- Built **PatchPilot**, an autonomous program-repair agent in Python on the DeepSeek API. It combines traceback-, AST- and import-graph-based fault localization with best-of-N parallel patch generation, and verifies every candidate in an isolated sandbox. It reached a **<X>% verified resolve rate** (pass@1, 95% CI <L>–<H>%) on hidden held-out tests at **$<C> per verified fix**.
-- Designed an evaluation harness with hidden-test grading to measure overfitting (**<Y>% overfit rate**). It reports unbiased pass@k (Chen et al., 2021), case-level bootstrap confidence intervals, fault-file and fault-symbol localization accuracy (**<F>% / <S>%**), and p50/p95 latency (**<P50>s / <P95>s**). A content-addressed LLM cache makes reruns reproducible and free.
+- Built **PatchPilot**, an autonomous program-repair agent in Python on the DeepSeek API. It combines traceback-, AST- and import-graph-based fault localization with best-of-N parallel patch generation, and verifies every candidate in an isolated sandbox. It reached a **84.4% verified resolve rate** (pass@1, 95% CI 67–100%) on hidden held-out tests across 18 seeded-bug cases × 5 trials, at **$0.0013 per verified fix**.
+- Designed an evaluation harness with hidden-test grading to measure overfitting (**8.4% overfit rate**: patches that passed visible tests but failed hidden ones). It reports unbiased pass@k (Chen et al., 2021), case-level bootstrap confidence intervals, fault-file and fault-symbol localization accuracy (**89% / 96%**), and p50/p95 latency (**4.7 s / 11.2 s**). A content-addressed LLM cache makes reruns reproducible and free.
 - Hardened the agent against reward hacking and failure: read-only test files, all-or-nothing edits, a path-traversal guard, process-tree kill on test timeouts, and retries with exponential backoff and jitter. Shipped it with parallel trial execution, crash-isolated trials, a non-root Docker image and CI on Linux and Windows across Python 3.10–3.12.

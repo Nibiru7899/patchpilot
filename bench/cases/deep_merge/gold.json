@@ -1,0 +1,10 @@
+{
+  "analysis": "deep_merge returns a new top-level dict but merges nested dicts in place, so the base config's nested sections are mutated and leak into later merges.",
+  "edits": [
+    {
+      "path": "config.py",
+      "search": "        if key in result and isinstance(result[key], dict) and isinstance(value, dict):\n            _merge_into(result[key], value)\n",
+      "replace": "        if key in result and isinstance(result[key], dict) and isinstance(value, dict):\n            result[key] = deep_merge(result[key], value)\n"
+    }
+  ]
+}

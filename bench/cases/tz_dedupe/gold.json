@@ -1,0 +1,10 @@
+{
+  "analysis": "parse_ts overwrites an explicit UTC offset with UTC instead of converting, so the same instant written with different offsets is treated as different times and duplicates survive.",
+  "edits": [
+    {
+      "path": "events.py",
+      "search": "    return dt.replace(tzinfo=timezone.utc)\n",
+      "replace": "    if dt.tzinfo is None:\n        return dt.replace(tzinfo=timezone.utc)\n    return dt.astimezone(timezone.utc)\n"
+    }
+  ]
+}

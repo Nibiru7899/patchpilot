@@ -1,0 +1,10 @@
+{
+  "analysis": "build_order is documented to raise CycleError when no valid order exists, but it silently returns a partial order that omits the steps on (and behind) the cycle.",
+  "edits": [
+    {
+      "path": "deps.py",
+      "search": "                ready.append(user)\n    return order\n",
+      "replace": "                ready.append(user)\n    if len(order) != len(nodes):\n        stuck = \", \".join(sorted(nodes - set(order)))\n        raise CycleError(f\"dependency cycle involving: {stuck}\")\n    return order\n"
+    }
+  ]
+}

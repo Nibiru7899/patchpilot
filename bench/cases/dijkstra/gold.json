@@ -1,0 +1,10 @@
+{
+  "analysis": "Nodes are marked visited when first pushed onto the heap, so the first distance found is frozen and cheaper routes discovered later are ignored.",
+  "edits": [
+    {
+      "path": "paths.py",
+      "search": "    visited = {start}\n    heap = [(0, start)]\n    while heap:\n        d, node = heapq.heappop(heap)\n        if node == goal:\n            break\n        for nxt, w in graph.get(node, {}).items():\n            if nxt in visited:\n                continue\n            visited.add(nxt)\n            nd = d + w\n            dist[nxt] = nd\n            prev[nxt] = node\n            heapq.heappush(heap, (nd, nxt))\n",
+      "replace": "    done = set()\n    heap = [(0, start)]\n    while heap:\n        d, node = heapq.heappop(heap)\n        if node in done:\n            continue\n        done.add(node)\n        if node == goal:\n            break\n        for nxt, w in graph.get(node, {}).items():\n            nd = d + w\n            if nd < dist.get(nxt, float(\"inf\")):\n                dist[nxt] = nd\n                prev[nxt] = node\n                heapq.heappush(heap, (nd, nxt))\n"
+    }
+  ]
+}

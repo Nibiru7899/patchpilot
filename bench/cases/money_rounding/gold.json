@@ -1,0 +1,15 @@
+{
+  "analysis": "Cart totals are wrong by a cent for half-cent amounts. The failing tests exercise cart.py, but the fault is in money.to_money, which rounds through float with round() (binary representation and banker's rounding) instead of Decimal half-up.",
+  "edits": [
+    {
+      "path": "money.py",
+      "search": "from decimal import Decimal\n",
+      "replace": "from decimal import ROUND_HALF_UP, Decimal\n"
+    },
+    {
+      "path": "money.py",
+      "search": "    return Decimal(str(round(float(value), 2)))\n",
+      "replace": "    return Decimal(str(value)).quantize(CENT, rounding=ROUND_HALF_UP)\n"
+    }
+  ]
+}

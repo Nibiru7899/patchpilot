@@ -1,0 +1,8 @@
+{
+  "name": "tz_dedupe",
+  "category": "datetime",
+  "difficulty": "medium",
+  "fault_file": "events.py",
+  "fault_symbol": "parse_ts",
+  "description": "parse_ts overwrites an explicit UTC offset with UTC instead of converting, so the same instant written with different offsets is treated as different times and duplicates survive."
+}

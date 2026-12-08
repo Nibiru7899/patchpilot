@@ -1,0 +1,8 @@
+{
+  "name": "dijkstra",
+  "category": "graph",
+  "difficulty": "hard",
+  "fault_file": "paths.py",
+  "fault_symbol": "shortest_path",
+  "description": "Nodes are marked visited when first pushed onto the heap, so the first distance found is frozen and cheaper routes discovered later are ignored."
+}

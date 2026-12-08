@@ -1,0 +1,8 @@
+{
+  "name": "deep_merge",
+  "category": "state-mutation",
+  "difficulty": "medium",
+  "fault_file": "config.py",
+  "fault_symbol": "deep_merge",
+  "description": "deep_merge returns a new top-level dict but merges nested dicts in place, so the base config's nested sections are mutated and leak into later merges."
+}

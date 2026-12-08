@@ -1,0 +1,10 @@
+{
+  "analysis": "The latency report's p50/p95 are too high. Tests exercise report.py, but the fault is the interpolation position in stats.percentile, which uses len(data) instead of len(data) - 1.",
+  "edits": [
+    {
+      "path": "stats.py",
+      "search": "    pos = len(data) * q / 100\n",
+      "replace": "    pos = (len(data) - 1) * q / 100\n"
+    }
+  ]
+}

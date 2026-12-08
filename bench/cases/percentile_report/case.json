@@ -1,0 +1,8 @@
+{
+  "name": "percentile_report",
+  "category": "numeric",
+  "difficulty": "hard",
+  "fault_file": "stats.py",
+  "fault_symbol": "percentile",
+  "description": "The latency report's p50/p95 are too high. Tests exercise report.py, but the fault is the interpolation position in stats.percentile, which uses len(data) instead of len(data) - 1."
+}

@@ -1,0 +1,10 @@
+{
+  "analysis": "reserve() is documented as all-or-nothing, but it deducts stock line by line, so when a later line fails the earlier deductions are left in place.",
+  "edits": [
+    {
+      "path": "inventory.py",
+      "search": "        for sku, qty in order:\n            if qty <= 0:\n                raise ValueError(\"quantities must be positive\")\n            have = self.available(sku)\n            if have < qty:\n                raise OutOfStock(sku, qty, have)\n            self._stock[sku] = have - qty\n",
+      "replace": "        updated = dict(self._stock)\n        for sku, qty in order:\n            if qty <= 0:\n                raise ValueError(\"quantities must be positive\")\n            have = updated.get(sku, 0)\n            if have < qty:\n                raise OutOfStock(sku, qty, have)\n            updated[sku] = have - qty\n        self._stock = updated\n"
+    }
+  ]
+}

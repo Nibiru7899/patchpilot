@@ -1,0 +1,8 @@
+{
+  "name": "inventory_rollback",
+  "category": "exception-safety",
+  "difficulty": "hard",
+  "fault_file": "inventory.py",
+  "fault_symbol": "Inventory.reserve",
+  "description": "reserve() is documented as all-or-nothing, but it deducts stock line by line, so when a later line fails the earlier deductions are left in place."
+}

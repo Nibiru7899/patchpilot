@@ -1,0 +1,8 @@
+{
+  "name": "utf8_truncate",
+  "category": "encoding",
+  "difficulty": "medium",
+  "fault_file": "textutil.py",
+  "fault_symbol": "truncate_utf8",
+  "description": "truncate_utf8 promises a result of at most max_bytes UTF-8 bytes but measures and slices characters, so non-ASCII text comes out too long."
+}

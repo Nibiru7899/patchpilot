@@ -1,0 +1,8 @@
+{
+  "name": "async_backoff",
+  "category": "async",
+  "difficulty": "medium",
+  "fault_file": "retry.py",
+  "fault_symbol": "retry",
+  "description": "The backoff sleep coroutine is created but never awaited, so retries fire immediately with no delay (and Python warns that the coroutine was never awaited)."
+}

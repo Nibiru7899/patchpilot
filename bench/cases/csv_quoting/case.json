@@ -1,0 +1,8 @@
+{
+  "name": "csv_quoting",
+  "category": "parsing",
+  "difficulty": "medium",
+  "fault_file": "csvline.py",
+  "fault_symbol": "parse_line",
+  "description": "Inside a quoted field a doubled quote (\"\") should produce one literal quote, but the parser closes and reopens the quoted section, dropping the quote character."
+}

@@ -1,0 +1,8 @@
+{
+  "name": "topo_cycle",
+  "category": "graph",
+  "difficulty": "medium",
+  "fault_file": "deps.py",
+  "fault_symbol": "build_order",
+  "description": "build_order is documented to raise CycleError when no valid order exists, but it silently returns a partial order that omits the steps on (and behind) the cycle."
+}

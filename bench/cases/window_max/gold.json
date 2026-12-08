@@ -1,0 +1,10 @@
+{
+  "analysis": "The monotonic deque keeps an index that has already left the window, because the expiry check uses < instead of <=.",
+  "edits": [
+    {
+      "path": "window.py",
+      "search": "        while dq and dq[0] < i - k:\n",
+      "replace": "        while dq and dq[0] <= i - k:\n"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "analysis": "Inside a quoted field a doubled quote (\"\") should produce one literal quote, but the parser closes and reopens the quoted section, dropping the quote character.",
+  "edits": [
+    {
+      "path": "csvline.py",
+      "search": "            if ch == '\"':\n                in_quotes = False\n",
+      "replace": "            if ch == '\"':\n                if i + 1 < len(line) and line[i + 1] == '\"':\n                    buf.append('\"')\n                    i += 1\n                else:\n                    in_quotes = False\n"
+    }
+  ]
+}

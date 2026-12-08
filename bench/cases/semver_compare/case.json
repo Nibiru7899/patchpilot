@@ -1,0 +1,8 @@
+{
+  "name": "semver_compare",
+  "category": "logic",
+  "difficulty": "easy",
+  "fault_file": "versions.py",
+  "fault_symbol": "parse",
+  "description": "Version components are compared as strings, so 1.10.0 sorts before 1.9.0."
+}

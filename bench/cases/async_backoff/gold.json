@@ -1,0 +1,10 @@
+{
+  "analysis": "The backoff sleep coroutine is created but never awaited, so retries fire immediately with no delay (and Python warns that the coroutine was never awaited).",
+  "edits": [
+    {
+      "path": "retry.py",
+      "search": "            sleep(base_delay * 2**attempt)\n",
+      "replace": "            await sleep(base_delay * 2**attempt)\n"
+    }
+  ]
+}

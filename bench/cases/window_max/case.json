@@ -1,0 +1,8 @@
+{
+  "name": "window_max",
+  "category": "boundary",
+  "difficulty": "medium",
+  "fault_file": "window.py",
+  "fault_symbol": "window_max",
+  "description": "The monotonic deque keeps an index that has already left the window, because the expiry check uses < instead of <=."
+}
