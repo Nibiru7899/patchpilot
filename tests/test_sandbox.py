@@ -7,7 +7,6 @@ import pytest
 from patchpilot import sandbox
 from patchpilot.sandbox import DEFAULT_TEST_CMD, Workspace, parse_pytest_output
 
-
 # ---------------------------------------------------------------- parse_pytest_output
 
 
@@ -58,13 +57,7 @@ def test_result_badness_ordering():
     assert many_fail.badness == 4
     assert collection_error.badness == 10**5
     assert timeout.badness == 10**6
-    assert (
-        clean.badness
-        < one_fail.badness
-        < many_fail.badness
-        < collection_error.badness
-        < timeout.badness
-    )
+    assert clean.badness < one_fail.badness < many_fail.badness < collection_error.badness < timeout.badness
 
 
 def test_result_summary():

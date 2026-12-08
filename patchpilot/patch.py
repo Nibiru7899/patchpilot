@@ -42,24 +42,23 @@ def _resolve(root: Path, rel: str) -> Path:
 
 def _fuzzy_find(content: str, search: str) -> tuple[int, int] | None:
     """Locate `search` ignoring differences in indentation/trailing whitespace, line by line."""
-    s_lines = [l.strip() for l in search.strip("\n").splitlines()]
+    s_lines = [ln.strip() for ln in search.strip("\n").splitlines()]
     if not s_lines:
         return None
     c_lines = content.splitlines(keepends=True)
-    stripped = [l.strip() for l in c_lines]
-    hits = [
-        i for i in range(len(c_lines) - len(s_lines) + 1) if stripped[i : i + len(s_lines)] == s_lines
-    ]
+    stripped = [ln.strip() for ln in c_lines]
+    hits = [i for i in range(len(c_lines) - len(s_lines) + 1) if stripped[i : i + len(s_lines)] == s_lines]
     if len(hits) != 1:
         return None
     i = hits[0]
-    start = sum(len(l) for l in c_lines[:i])
-    end = start + sum(len(l) for l in c_lines[i : i + len(s_lines)])
+    start = sum(len(ln) for ln in c_lines[:i])
+    end = start + sum(len(ln) for ln in c_lines[i : i + len(s_lines)])
     return start, end
 
 
 def _reindent(original_block: str, search: str, replace: str) -> str:
     """Shift `replace` so its indentation matches the block it replaces in the file."""
+
     def indent(s: str) -> int:
         for line in s.splitlines():
             if line.strip():

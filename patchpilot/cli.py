@@ -39,16 +39,23 @@ def cmd_fix(args: argparse.Namespace) -> int:
         settings.model = args.model
     llm = _make_llm(settings, args.cache_dir)
     agent = RepairAgent(
-        llm, test_cmd=args.test_cmd, max_iters=args.max_iters, candidates=args.candidates,
-        test_timeout_s=args.timeout, cost_fn=_cost_fn(llm, settings), on_event=lambda m: console.log(m),
+        llm,
+        test_cmd=args.test_cmd,
+        max_iters=args.max_iters,
+        candidates=args.candidates,
+        test_timeout_s=args.timeout,
+        cost_fn=_cost_fn(llm, settings),
+        on_event=lambda m: console.log(m),
     )
     try:
         report = agent.repair(Path(args.repo))
         if report.diff:
             console.print(Syntax(report.diff, "diff", theme="ansi_dark"))
         status = "[green]FIXED[/]" if report.success else "[red]NOT FIXED[/]"
-        console.print(f"{status}  {report.baseline} -> {report.final} | iters={report.iterations} "
-                      f"calls={report.llm_calls} cost~${report.cost_usd:.4f} time={report.duration_s}s")
+        console.print(
+            f"{status}  {report.baseline} -> {report.final} | iters={report.iterations} "
+            f"calls={report.llm_calls} cost~${report.cost_usd:.4f} time={report.duration_s}s"
+        )
         if args.out:
             Path(args.out).parent.mkdir(parents=True, exist_ok=True)
             Path(args.out).write_text(json.dumps(report.to_dict(), indent=2), encoding="utf-8")
@@ -79,16 +86,30 @@ def cmd_bench(args: argparse.Namespace) -> int:
 
     def progress(r):
         mark = "[green]✓[/]" if r.verified else ("[yellow]~[/]" if r.resolved else "[red]✗[/]")
-        console.log(f"{mark} {r.case}#{r.trial} hidden={r.hidden} {r.duration_s}s" + (f" {r.error}" if r.error else ""))
+        console.log(
+            f"{mark} {r.case}#{r.trial} hidden={r.hidden} {r.duration_s}s"
+            + (f" {r.error}" if r.error else "")
+        )
 
     report = run_benchmark(
-        Path(args.cases), factory, trials=args.trials, workers=args.workers, only=args.only or None,
-        on_result=progress, test_cmd=args.test_cmd, max_iters=args.max_iters, candidates=args.candidates,
-        test_timeout_s=args.timeout, cost_per_token=price,
+        Path(args.cases),
+        factory,
+        trials=args.trials,
+        workers=args.workers,
+        only=args.only or None,
+        on_result=progress,
+        test_cmd=args.test_cmd,
+        max_iters=args.max_iters,
+        candidates=args.candidates,
+        test_timeout_s=args.timeout,
+        cost_per_token=price,
     )
     report["config"] = {
-        "model": "oracle" if args.oracle else settings.model, "trials": args.trials,
-        "candidates": args.candidates, "max_iters": args.max_iters, "version": __version__,
+        "model": "oracle" if args.oracle else settings.model,
+        "trials": args.trials,
+        "candidates": args.candidates,
+        "max_iters": args.max_iters,
+        "version": __version__,
     }
     table = Table(title="PatchPilot benchmark")
     table.add_column("metric")
@@ -143,7 +164,8 @@ def main(argv: list[str] | None = None) -> int:
         args.cache_dir = None
     logging.basicConfig(
         level=logging.DEBUG if args.verbose else logging.WARNING,
-        format="%(message)s", handlers=[RichHandler(console=console, show_path=False)],
+        format="%(message)s",
+        handlers=[RichHandler(console=console, show_path=False)],
     )
     try:
         return args.func(args)

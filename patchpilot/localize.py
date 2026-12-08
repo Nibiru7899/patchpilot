@@ -116,7 +116,9 @@ def localize(root: Path, test_output: str, char_budget: int = 24_000) -> list[Fi
 
     for path in list(scores):
         if is_test_file(path):
-            for mod in _imported_local_modules((root / path).read_text(encoding="utf-8", errors="replace"), root):
+            for mod in _imported_local_modules(
+                (root / path).read_text(encoding="utf-8", errors="replace"), root
+            ):
                 scores[mod] += 0.75
 
     if not any(not is_test_file(p) for p in scores):
@@ -148,5 +150,7 @@ def render_context(files: list[FileContext]) -> str:
         if fc.hot_lines:
             syms = {s for ln in fc.hot_lines for s in enclosing_symbols(fc.content, ln)}
             hint = f" | traceback lines {fc.hot_lines}" + (f" in {sorted(syms)}" if syms else "")
-        parts.append(f"### {fc.path}  [{role}, suspiciousness={fc.score}{hint}]\n```python\n{fc.content}\n```")
+        parts.append(
+            f"### {fc.path}  [{role}, suspiciousness={fc.score}{hint}]\n```python\n{fc.content}\n```"
+        )
     return "\n\n".join(parts)

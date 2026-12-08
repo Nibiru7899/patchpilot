@@ -101,7 +101,9 @@ def pass_at_k(n: int, c: int, k: int) -> float:
     return 1.0 - math.comb(n - c, k) / math.comb(n, k)
 
 
-def bootstrap_ci(values: list[float], iters: int = 2000, alpha: float = 0.05, seed: int = 0) -> tuple[float, float]:
+def bootstrap_ci(
+    values: list[float], iters: int = 2000, alpha: float = 0.05, seed: int = 0
+) -> tuple[float, float]:
     if not values:
         return (0.0, 0.0)
     rng = random.Random(seed)
@@ -117,9 +119,7 @@ def _percentile(xs: list[float], q: float) -> float:
 
 
 def _patch_lines(diff: str) -> int:
-    return sum(
-        1 for ln in diff.splitlines() if ln[:1] in "+-" and not ln.startswith(("+++", "---"))
-    )
+    return sum(1 for ln in diff.splitlines() if ln[:1] in "+-" and not ln.startswith(("+++", "---")))
 
 
 def _symbol_hit(original: Path, patched: Path, fault_file: str, symbol: str) -> bool:
@@ -151,14 +151,31 @@ def run_trial(
     cost_per_token: tuple[float, float] = (0.0, 0.0),
 ) -> TrialResult:
     meta = case.meta
-    base = dict(case=case.name, trial=trial, category=meta.get("category", "?"), difficulty=meta.get("difficulty", "?"))
+    base = dict(
+        case=case.name,
+        trial=trial,
+        category=meta.get("category", "?"),
+        difficulty=meta.get("difficulty", "?"),
+    )
     try:
         llm = llm_factory(case)
     except Exception as e:  # crash isolation covers client construction too
         return TrialResult(
-            **base, resolved=False, verified=False, hidden=None, fault_file_hit=None, fault_symbol_hit=None,
-            patch_lines=0, iterations=0, llm_calls=0, tokens=0, cost_usd=0.0, duration_s=0.0,
-            invalid_candidates=0, total_candidates=0, error=f"{type(e).__name__}: {e}",
+            **base,
+            resolved=False,
+            verified=False,
+            hidden=None,
+            fault_file_hit=None,
+            fault_symbol_hit=None,
+            patch_lines=0,
+            iterations=0,
+            llm_calls=0,
+            tokens=0,
+            cost_usd=0.0,
+            duration_s=0.0,
+            invalid_candidates=0,
+            total_candidates=0,
+            error=f"{type(e).__name__}: {e}",
         )
     agent = RepairAgent(
         llm,
@@ -166,7 +183,9 @@ def run_trial(
         max_iters=max_iters,
         candidates=candidates,
         test_timeout_s=test_timeout_s,
-        cost_fn=lambda: llm.usage.prompt_tokens * cost_per_token[0] + llm.usage.completion_tokens * cost_per_token[1],
+        cost_fn=lambda: (
+            llm.usage.prompt_tokens * cost_per_token[0] + llm.usage.completion_tokens * cost_per_token[1]
+        ),
         on_event=lambda m: log.debug("[%s#%d] %s", case.name, trial, m),
     )
     try:
@@ -207,9 +226,21 @@ def run_trial(
     except Exception as e:  # one broken case must never kill a 500-case run
         log.exception("trial %s#%d crashed", case.name, trial)
         return TrialResult(
-            **base, resolved=False, verified=False, hidden=None, fault_file_hit=None, fault_symbol_hit=None,
-            patch_lines=0, iterations=0, llm_calls=0, tokens=0, cost_usd=0.0, duration_s=0.0,
-            invalid_candidates=0, total_candidates=0, error=f"{type(e).__name__}: {e}",
+            **base,
+            resolved=False,
+            verified=False,
+            hidden=None,
+            fault_file_hit=None,
+            fault_symbol_hit=None,
+            patch_lines=0,
+            iterations=0,
+            llm_calls=0,
+            tokens=0,
+            cost_usd=0.0,
+            duration_s=0.0,
+            invalid_candidates=0,
+            total_candidates=0,
+            error=f"{type(e).__name__}: {e}",
         )
     finally:
         agent.cleanup()
@@ -248,7 +279,9 @@ def summarize(results: list[TrialResult], trials: int, ks: tuple[int, ...] = (1,
         by_case.setdefault(r.case, []).append(r)
     per_case_verified = [statistics.fmean(1.0 if r.verified else 0.0 for r in rs) for rs in by_case.values()]
     pak = {
-        f"pass@{k}": round(statistics.fmean(pass_at_k(len(rs), sum(r.verified for r in rs), k) for rs in by_case.values()), 4)
+        f"pass@{k}": round(
+            statistics.fmean(pass_at_k(len(rs), sum(r.verified for r in rs), k) for rs in by_case.values()), 4
+        )
         for k in ks
         if k <= trials
     }
@@ -277,8 +310,12 @@ def summarize(results: list[TrialResult], trials: int, ks: tuple[int, ...] = (1,
             "fault_file_accuracy": round(statistics.fmean(file_hits), 4) if file_hits else None,
             "fault_symbol_accuracy": round(statistics.fmean(sym_hits), 4) if sym_hits else None,
             "median_patch_lines": statistics.median([r.patch_lines for r in verified]) if verified else None,
-            "invalid_candidate_rate": round(sum(r.invalid_candidates for r in results) / cand_total, 4) if cand_total else 0.0,
-            "mean_iterations": round(statistics.fmean([r.iterations for r in results]), 2) if results else 0.0,
+            "invalid_candidate_rate": round(sum(r.invalid_candidates for r in results) / cand_total, 4)
+            if cand_total
+            else 0.0,
+            "mean_iterations": round(statistics.fmean([r.iterations for r in results]), 2)
+            if results
+            else 0.0,
             "latency_p50_s": round(_percentile(durations, 0.5), 2),
             "latency_p95_s": round(_percentile(durations, 0.95), 2),
             "total_tokens": sum(r.tokens for r in results),
@@ -287,7 +324,10 @@ def summarize(results: list[TrialResult], trials: int, ks: tuple[int, ...] = (1,
             "crashed_trials": sum(1 for r in results if r.error),
         },
         "by_category": {
-            k: {"trials": len(v), "verified_rate": round(statistics.fmean(1.0 if r.verified else 0.0 for r in v), 4)}
+            k: {
+                "trials": len(v),
+                "verified_rate": round(statistics.fmean(1.0 if r.verified else 0.0 for r in v), 4),
+            }
             for k, v in sorted(cats.items())
         },
         "trials": [asdict(r) for r in results],
@@ -300,8 +340,13 @@ def to_markdown(report: dict[str, Any], title: str = "PatchPilot benchmark") -> 
     lines += [f"| {k} | {v} |" for k, v in s.items()]
     lines += ["", "## By category", "", "| category | trials | verified rate |", "|---|---|---|"]
     lines += [f"| {k} | {v['trials']} | {v['verified_rate']:.0%} |" for k, v in report["by_category"].items()]
-    lines += ["", "## Trials", "", "| case | trial | visible | hidden | file hit | symbol hit | patch lines | iters | cost $ | time s |",
-              "|---|---|---|---|---|---|---|---|---|---|"]
+    lines += [
+        "",
+        "## Trials",
+        "",
+        "| case | trial | visible | hidden | file hit | symbol hit | patch lines | iters | cost $ | time s |",
+        "|---|---|---|---|---|---|---|---|---|---|",
+    ]
     for t in report["trials"]:
         lines.append(
             f"| {t['case']} | {t['trial']} | {'PASS' if t['resolved'] else 'FAIL'} | {t['hidden'] or '-'} | "

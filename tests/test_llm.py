@@ -7,7 +7,6 @@ from patchpilot import llm
 from patchpilot.config import Settings
 from patchpilot.llm import DeepSeekClient, LLMError, ScriptedLLM, Usage, extract_json
 
-
 # ---------------------------------------------------------------- extract_json
 
 
@@ -169,9 +168,7 @@ def test_reasoner_payload_omits_json_mode_and_temperature(no_sleep):
         bodies.append(json.loads(request.content))
         return ok_response('Thinking done.\n```json\n{"x": 1}\n```')
 
-    client = DeepSeekClient(
-        settings(model="deepseek-reasoner"), transport=httpx.MockTransport(handler)
-    )
+    client = DeepSeekClient(settings(model="deepseek-reasoner"), transport=httpx.MockTransport(handler))
     assert client.complete_json(MSGS, temperature=0.7) == {"x": 1}
     body = bodies[0]
     assert body["model"] == "deepseek-reasoner"

@@ -18,9 +18,7 @@ def read(root: Path, rel: str) -> str:
 
 def test_exact_match_edit(tmp_path):
     write(tmp_path, "pkg/calc.py", "def add(a, b):\n    return a - b\n")
-    changed = apply_edits(
-        tmp_path, [Edit(path="pkg/calc.py", search="return a - b", replace="return a + b")]
-    )
+    changed = apply_edits(tmp_path, [Edit(path="pkg/calc.py", search="return a - b", replace="return a + b")])
     assert changed == ["pkg/calc.py"]
     assert read(tmp_path, "pkg/calc.py") == "def add(a, b):\n    return a + b\n"
 
@@ -56,22 +54,14 @@ def test_fuzzy_indentation_tolerant_match_reindents(tmp_path):
     write(
         tmp_path,
         "mod.py",
-        "class A:\n"
-        "    def f(self, x):\n"
-        "        if x > 0:\n"
-        "            return x\n"
-        "        return 0\n",
+        "class A:\n    def f(self, x):\n        if x > 0:\n            return x\n        return 0\n",
     )
     # Search is written without the class-level indentation; replacement likewise.
     search = "if x > 0:\n    return x\n"
     replace = "if x >= 0:\n    return x * 2\n"
     apply_edits(tmp_path, [Edit(path="mod.py", search=search, replace=replace)])
     assert read(tmp_path, "mod.py") == (
-        "class A:\n"
-        "    def f(self, x):\n"
-        "        if x >= 0:\n"
-        "            return x * 2\n"
-        "        return 0\n"
+        "class A:\n    def f(self, x):\n        if x >= 0:\n            return x * 2\n        return 0\n"
     )
 
 
@@ -108,9 +98,7 @@ def test_multiple_edits_same_file_are_sequential(tmp_path):
     assert read(tmp_path, "a.py") == "A = 2\nB = 2\n"
 
 
-@pytest.mark.parametrize(
-    "rel", ["test_x.py", "pkg/test_x.py", "tests/x.py", "conftest.py", "pkg/x_test.py"]
-)
+@pytest.mark.parametrize("rel", ["test_x.py", "pkg/test_x.py", "tests/x.py", "conftest.py", "pkg/x_test.py"])
 def test_test_file_edits_refused(tmp_path, rel):
     assert is_test_file(rel)
     write(tmp_path, rel, "v = 1\n")
@@ -121,9 +109,7 @@ def test_test_file_edits_refused(tmp_path, rel):
 
 def test_test_file_edits_allowed_with_flag(tmp_path):
     write(tmp_path, "tests/x.py", "v = 1\n")
-    apply_edits(
-        tmp_path, [Edit(path="tests/x.py", search="v = 1", replace="v = 2")], allow_test_edits=True
-    )
+    apply_edits(tmp_path, [Edit(path="tests/x.py", search="v = 1", replace="v = 2")], allow_test_edits=True)
     assert read(tmp_path, "tests/x.py") == "v = 2\n"
 
 

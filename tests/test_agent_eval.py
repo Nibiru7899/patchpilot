@@ -13,10 +13,25 @@ from patchpilot.evaluate import bootstrap_ci, discover, oracle_factory, pass_at_
 from patchpilot.llm import ScriptedLLM
 
 BUGGY = "def add(a, b):\n    return a - b\n"
-TESTS = "from calc import add\n\ndef test_add():\n    assert add(2, 3) == 5\n\ndef test_zero():\n    assert add(0, 0) == 0\n"
-FIX = {"analysis": "uses minus", "edits": [{"path": "calc.py", "search": "    return a - b\n", "replace": "    return a + b\n"}]}
-HACK = {"analysis": "special-case", "edits": [{"path": "calc.py", "search": "    return a - b\n",
-        "replace": "    if (a, b) == (2, 3):\n        return 5\n    return a - b\n"}]}
+TESTS = (
+    "from calc import add\n\n"
+    "def test_add():\n    assert add(2, 3) == 5\n\n"
+    "def test_zero():\n    assert add(0, 0) == 0\n"
+)
+FIX = {
+    "analysis": "uses minus",
+    "edits": [{"path": "calc.py", "search": "    return a - b\n", "replace": "    return a + b\n"}],
+}
+HACK = {
+    "analysis": "special-case",
+    "edits": [
+        {
+            "path": "calc.py",
+            "search": "    return a - b\n",
+            "replace": "    if (a, b) == (2, 3):\n        return 5\n    return a - b\n",
+        }
+    ],
+}
 CHEAT = {"analysis": "edit test", "edits": [{"path": "test_calc.py", "search": "== 5", "replace": "== -1"}]}
 
 
@@ -31,10 +46,15 @@ def make_case(root: Path, gold: dict = FIX) -> Path:
     make_repo(root)
     (root / "hidden").mkdir()
     (root / "hidden" / "test_hidden_calc.py").write_text(
-        "from calc import add\n\ndef test_neg():\n    assert add(-4, 1) == -3\n\ndef test_big():\n    assert add(10, 20) == 30\n"
+        "from calc import add\n\n"
+        "def test_neg():\n    assert add(-4, 1) == -3\n\n"
+        "def test_big():\n    assert add(10, 20) == 30\n"
     )
-    (root / "case.json").write_text(json.dumps({"category": "logic", "difficulty": "easy",
-                                                 "fault_file": "calc.py", "fault_symbol": "add"}))
+    (root / "case.json").write_text(
+        json.dumps(
+            {"category": "logic", "difficulty": "easy", "fault_file": "calc.py", "fault_symbol": "add"}
+        )
+    )
     (root / "gold.json").write_text(json.dumps(gold))
     return root
 

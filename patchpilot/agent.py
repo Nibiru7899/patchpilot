@@ -4,10 +4,11 @@ from __future__ import annotations
 
 import logging
 import time
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
 from pydantic import ValidationError
 
@@ -25,7 +26,7 @@ Rules:
 - Respond with ONLY a JSON object of this shape:
 {"analysis": "<one or two sentences on the root cause>",
  "edits": [{"path": "<relative path>", "search": "<exact existing text, a few full lines>", "replace": "<new text>"}]}
-- `search` must be copied verbatim from the file and be unique within it; include whole lines."""
+- `search` must be copied verbatim from the file and be unique within it; include whole lines."""  # noqa: E501
 
 
 @dataclass
@@ -95,7 +96,10 @@ class RepairAgent:
             f"## Relevant files (ranked by suspiciousness)\n{ctx}",
         ]
         if history:
-            user.append("## Previous attempts that did NOT fully work (do not repeat them)\n" + "\n".join(history[-6:]))
+            user.append(
+                "## Previous attempts that did NOT fully work (do not repeat them)\n"
+                + "\n".join(history[-6:])
+            )
         return [{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": "\n\n".join(user)}]
 
     # -- one candidate ---------------------------------------------------------------------
@@ -116,7 +120,11 @@ class RepairAgent:
             apply_edits(trial.path, edits)
         except PatchError as e:
             trial.cleanup()
-            return Candidate(it, k, analysis, [e.model_dump() for e in edits], "patch-failed", 10**7, str(e)), None, None
+            return (
+                Candidate(it, k, analysis, [e.model_dump() for e in edits], "patch-failed", 10**7, str(e)),
+                None,
+                None,
+            )
         res = trial.run_tests(self.test_cmd, self.test_timeout_s)
         cand = Candidate(it, k, analysis, [e.model_dump() for e in edits], res.summary(), res.badness)
         return cand, trial, res
@@ -144,12 +152,16 @@ class RepairAgent:
                 # Candidates are independent: generate + verify them concurrently (I/O + subprocess bound).
                 with ThreadPoolExecutor(max_workers=self.n_candidates) as pool:
                     futures = [
-                        pool.submit(self._try_candidate, current, messages, it, k) for k in range(self.n_candidates)
+                        pool.submit(self._try_candidate, current, messages, it, k)
+                        for k in range(self.n_candidates)
                     ]
                     outcomes = [f.result() for f in futures]
                 for cand, trial, res in outcomes:
                     all_cands.append(cand)
-                    self.emit(f"iter {it} cand {cand.index}: {cand.result}" + (f" ({cand.error})" if cand.error else ""))
+                    self.emit(
+                        f"iter {it} cand {cand.index}: {cand.result}"
+                        + (f" ({cand.error})" if cand.error else "")
+                    )
                     if trial is None or res is None:
                         history.append(f"- iter {it}: edits rejected: {cand.error}")
                         continue
